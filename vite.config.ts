@@ -1,12 +1,25 @@
-import { resolve } from "path";
+/// <reference types="vitest/config" />
+import { resolve } from "node:path";
 
 import preact from "@preact/preset-vite";
-import { defineConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
+import { defaultClientConditions, defineConfig } from "vite";
 import moduleList from "vite-plugin-module-list";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: "/",
   build: {
-    outDir: "dist/demo",
+    emptyOutDir: true,
+    outDir: resolve("public"),
+    reportCompressedSize: false,
+    rollupOptions: {
+      output: {
+        assetFileNames: "[hash].[ext]",
+        chunkFileNames: "[hash].js",
+        entryFileNames: "[hash].js",
+      },
+    },
+    sourcemap: true,
   },
   clearScreen: false,
   plugins: [
@@ -15,25 +28,37 @@ export default defineConfig({
         extension: "js",
         language: "ts",
       },
-      outputPath: resolve("lib/tools.ts"),
-      rootPath: resolve("lib/tools"),
+      outputPath: resolve("src/client/components.ts"),
+      rootPath: resolve("src/client/components"),
     }),
     moduleList({
       mode: {
         extension: "js",
         language: "ts",
       },
-      outputPath: resolve("src/components.ts"),
-      rootPath: resolve("src/components"),
-    }),
-    moduleList({
-      mode: {
-        extension: "js",
-        language: "ts",
-      },
-      outputPath: resolve("src/tools.ts"),
-      rootPath: resolve("src/tools"),
+      outputPath: resolve("src/client/tools.ts"),
+      rootPath: resolve("src/client/tools"),
     }),
     preact(),
+    tailwindcss(),
   ],
-});
+  publicDir: resolve("src/public"),
+  resolve: {
+    conditions: [...defaultClientConditions, mode],
+  },
+  root: "src/client",
+  test: {
+    coverage: {
+      include: ["lib/**/*.{js,ts,tsx}"],
+      reporter: ["text"],
+      thresholds: {
+        // Raised by `npm test` whenever coverage improves, toward a goal of 80%
+        autoUpdate: true,
+        branches: 33.33,
+        functions: 100,
+        lines: 42.85,
+        statements: 42.85,
+      },
+    },
+  },
+}));
